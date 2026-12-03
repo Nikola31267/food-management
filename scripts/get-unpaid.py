@@ -31,20 +31,34 @@ def export_unpaids():
     print("Connection successful!\n")
 
     db = client[DATABASE_NAME]
-    documents = list(db["unpaids"].find())
+    unpaids_raw = list(db["unpaids"].find({}, {
+        "_id":   0,
+        "email": 1,
+        "name":  1,
+        "total": 1
+    }))
+    client.close()
 
-    print(f"  ✔ unpaids: {len(documents)} document(s) found")
+    unpaids = dict()
+    for entry in unpaids_raw:
+        email  = entry["email"]
+        name   = entry["name"]
+        total  = float(entry["total"])
+        amount = round(total, 2)
+        unpaids[email] = {
+            "name":   name,
+            "amount": f'{amount:.2f}'
+        }
 
-    export_data = {"unpaids": documents}
+    print(f"Total users overdue: {len(unpaids)}")
 
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    output_file = os.path.join(OUTPUT_DIR, f"unpaids_{timestamp}.json")
+    output_file = os.path.abspath(os.path.join(OUTPUT_DIR, f"overdue_{timestamp}.json"))
 
     with open(output_file, "w", encoding="utf-8") as f:
-        json.dump(export_data, f, cls=MongoEncoder, indent=2, ensure_ascii=False)
+        json.dump(unpaids, f, cls=MongoEncoder, indent=2, ensure_ascii=False)
 
-    print(f"\nExport complete → {output_file}")
-    client.close()
+    print(f"\nExport: {output_file}")
 
 
 if __name__ == "__main__":
