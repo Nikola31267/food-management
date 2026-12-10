@@ -45,10 +45,14 @@ def export_unpaids():
         name   = entry["name"]
         total  = float(entry["total"])
         amount = round(total, 2)
-        unpaids[email] = {
-            "Name":   name,
-            "Amount": f'{amount:.2f}'
-        }
+        if email not in unpaids:
+            unpaids[email] = {
+                "Name":   name,
+                "Amount": f'{amount:.2f}'
+            }
+        else:
+            sum = float(unpaids[email]["Amount"]) + amount
+            unpaids[email]["Amount"] = f'{sum:.2f}'
 
     print(f"Total users overdue: {len(unpaids)}")
 
